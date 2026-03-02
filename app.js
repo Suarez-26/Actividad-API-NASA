@@ -1,7 +1,7 @@
 /**
  * CONFIGURACIÓN Y ESTADO
  */
-const API_KEY = "API KEY";
+const API_KEY = "SsLWUarwG1X3zjQyfrabkHufqlWcMdDloyOjn2BZ";
 const BASE_URL = "https://api.nasa.gov/planetary/apod";
 const gallery = document.getElementById("gallery");
 const statusContainer = document.getElementById("statusContainer");
@@ -21,7 +21,7 @@ async function apiCall(params = "") {
         if (!response.ok) throw new Error("Error en la respuesta de la NASA");
         const data = await response.json();
         return Array.isArray(data) ? data : [data];
-    } catch (error) {
+    } catch (error) {satisfies
         showToast("🚀 Error de conexión");
         console.error(error);
         return [];
@@ -155,3 +155,54 @@ async function loadRange() {
 
 // Carga inicial
 loadToday();
+
+// Funciones agregadas
+
+// Cerrar modal al hacer click fuera del contenido
+document.getElementById("modal").addEventListener("click", function(e) {
+    if (e.target === this) {
+        closeModal();
+    }
+});
+
+  const canvas = document.getElementById("space");
+  const ctx = canvas.getContext("2d");
+
+  canvas.width = window.innerWidth;
+  canvas.height = window.innerHeight;
+
+  // Crear estrellas
+  const stars = [];
+  for (let i = 0; i < 200; i++) {
+    stars.push({
+      x: Math.random() * canvas.width,
+      y: Math.random() * canvas.height,
+      size: Math.random() * 2,
+      speed: 0.5 + Math.random() * 0.5
+    });
+  }
+
+  function draw() {
+    // Fondo negro
+    ctx.fillStyle = "black";
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+    // Dibujar estrellas
+    ctx.fillStyle = "white";
+    for (let star of stars) {
+      ctx.beginPath();
+      ctx.arc(star.x, star.y, star.size, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Mover estrella
+      star.y += star.speed;
+      if (star.y > canvas.height) {
+        star.y = 0;
+        star.x = Math.random() * canvas.width;
+      }
+    }
+
+    requestAnimationFrame(draw);
+  }
+
+  draw();
