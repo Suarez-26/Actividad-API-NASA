@@ -1,10 +1,36 @@
 /**
  * CONFIGURACIÓN Y ESTADO
+ * Por defecto usa DEMO_KEY (límites de NASA: 30 req/hora, 50 req/día por IP).
+ * Para mayor cuota en local, configura una clave propia en el navegador sin versionarla.
  */
-const API_KEY = "SsLWUarwG1X3zjQyfrabkHufqlWcMdDloyOjn2BZ";
+const DEFAULT_API_KEY = "DEMO_KEY";
+const API_KEY_STORAGE = "nasa_api_key";
 const BASE_URL = "https://api.nasa.gov/planetary/apod";
 const gallery = document.getElementById("gallery");
 const statusContainer = document.getElementById("statusContainer");
+
+function getApiKey() {
+    const saved = (localStorage.getItem(API_KEY_STORAGE) || "").trim();
+    return saved || DEFAULT_API_KEY;
+}
+
+function configureApiKey() {
+    const current = localStorage.getItem(API_KEY_STORAGE) || "";
+    const input = prompt(
+        "Ingresa tu NASA API Key (se guarda solo en este navegador).\nDéjalo vacío para usar DEMO_KEY (30 req/h, 50 req/día):",
+        current
+    );
+    if (input === null) return;
+    const cleaned = input.trim();
+    if (cleaned) {
+        localStorage.setItem(API_KEY_STORAGE, cleaned);
+        showToast("🔑 API Key guardada en este navegador");
+    } else {
+        localStorage.removeItem(API_KEY_STORAGE);
+        showToast("🔑 Usando DEMO_KEY pública de la NASA");
+    }
+    loadToday();
+}
 
 // Restringir fecha máxima a hoy
 const todayStr = new Date().toISOString().split("T")[0];
@@ -17,12 +43,16 @@ document.getElementById("end").max = todayStr;
 async function apiCall(params = "") {
     showLoading(true);
     try {
-        const response = await fetch(`${BASE_URL}?api_key=${API_KEY}${params}`);
-        if (!response.ok) throw new Error("Error en la respuesta de la NASA");
+        const apiKey = encodeURIComponent(getApiKey());
+        const response = await fetch(`${BASE_URL}?api_key=${apiKey}${params}`);
+        if (response.status === 429) {
+            throw new Error("Límite de peticiones alcanzado (usa una API key propia en 🔑 API Key o intenta más tarde)");
+        }
+        if (!response.ok) throw new Error(`Error ${response.status} en la respuesta de la NASA`);
         const data = await response.json();
         return Array.isArray(data) ? data : [data];
-    } catch (error) {satisfies
-        showToast("🚀 Error de conexión");
+    } catch (error) {
+        showToast(`🚀 ${error.message || "Error de conexión"}`);
         console.error(error);
         return [];
     } finally {
@@ -158,9 +188,15 @@ loadToday();
 
 // Funciones agregadas
 
-// Cerrar modal al hacer click fuera del contenido
+// Cerrar modal al hacer click fuera del contenido o con ESC
 document.getElementById("modal").addEventListener("click", function(e) {
     if (e.target === this) {
+        closeModal();
+    }
+});
+
+document.addEventListener("keydown", function(e) {
+    if (e.key === "Escape") {
         closeModal();
     }
 });

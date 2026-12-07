@@ -64,19 +64,17 @@ https://api.nasa.gov/planetary/apod
 ### 1️⃣ Clonar el repositorio
 
 ```bash
-git clone https://github.com/tuusuario/nasa-space-explorer.git
-cd nasa-space-explorer
+git clone https://github.com/Suarez-26/Actividad-API-NASA.git
+cd Actividad-API-NASA
 ```
 
 ### 2️⃣ Configurar la API Key
 
-En `app.js`:
+Por seguridad, el repositorio **no incluye ninguna clave privada en el código fuente**.
 
-```javascript
-const API_KEY = "TU_API_KEY_AQUI";
-```
-
-> Puedes obtener una API key gratuita desde el [portal de desarrolladores de la NASA](https://api.nasa.gov/).
+- **Modo inmediato (`DEMO_KEY`):** por defecto la aplicación consulta la API con `DEMO_KEY`, la clave pública de pruebas de la NASA (límite aproximado de **30 peticiones/hora** y **50 peticiones/día por IP**).
+- **Clave propia en local:** puedes solicitar una clave gratuita en el [portal de desarrolladores de la NASA](https://api.nasa.gov/) y cargarla desde el botón **🔑 API Key** de la interfaz (se guarda únicamente en `localStorage` del navegador, nunca en el repositorio).
+- **Recomendación para producción:** si despliegas la aplicación públicamente con una clave personal, utiliza un **proxy backend** que lea la variable de entorno en el servidor para no exponer la credencial en el JavaScript del cliente.
 
 ### 3️⃣ Ejecutar
 
@@ -140,7 +138,7 @@ showFavorites()
 
 | Capa | Elementos |
 |------|-----------|
-| **Configuración** | `API_KEY`, `BASE_URL`, `gallery`, `statusContainer` |
+| **Configuración** | `getApiKey()`, `configureApiKey()`, `BASE_URL`, `gallery`, `statusContainer` |
 | **Servicios (Datos)** | `apiCall()` – fetch, errores, normalización, loader |
 | **UI Helpers** | `showToast()`, `showLoading()`, `renderGallery()` |
 | **Componentes** | `createCard()`, `openModal()`, `closeModal()` |
